@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { StoreProvider } from './store.jsx'
 import { Navbar, Footer } from './ui.jsx'
+import { Cursor } from './fx.jsx'
 import { Home, Artists, ArtistProfile, Signup, Wallet, Terms, Profile } from './pages.jsx'
 import { Challenges, MyChallenges, ChallengeDetail } from './challenges.jsx'
 const useRoute = () => {
@@ -10,6 +11,8 @@ const useRoute = () => {
 }
 export default function App() {
   const r = useRoute()
+  const first = useRef(true); const [wipe, setWipe] = useState(0)
+  useEffect(() => { if (first.current) { first.current = false; return } setWipe(w => w + 1) }, [r])
   let page = <Home />
   if (r === '/artists') page = <Artists />
   else if (r.startsWith('/artist/')) page = <ArtistProfile id={+r.split('/')[2]} />
@@ -22,10 +25,12 @@ export default function App() {
   else if (r === '/profile') page = <Profile />
   return (
     <StoreProvider>
-      <div className="blobs" aria-hidden><i /><i /><i /></div>
+      <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus() }}>رفتن به محتوا</a>
       <Navbar route={r} />
-      <main>{page}</main>
+      <main id="main" tabIndex={-1} key={r}>{page}</main>
       <Footer />
+      {wipe > 0 && <div className="curtain" key={wipe} aria-hidden="true"><i /><i /><img src="/logo.png" alt="" /></div>}
+      <Cursor />
     </StoreProvider>
   )
 }
