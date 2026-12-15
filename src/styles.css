@@ -518,7 +518,7 @@ main{outline:0}
   .arena-head,.arena-hero,.signup,.pf-grid,.d-grid{grid-template-columns:1fr}
   .arena-steps,.metrics{grid-template-columns:1fr 1fr}.how-grid,.packs{grid-template-columns:1fr}
   .ticket:nth-child(2){margin-top:0}
-  .contact,.su-sticky,.center-pot{position:static}.center-pot{padding-top:0}
+  .contact{position:relative;top:auto}.su-sticky,.center-pot{position:static}.center-pot{padding-top:0}
   .pf-grid{margin-top:-60px}.ah-art{max-width:320px}
   .foot-top{grid-template-columns:1fr 1fr}.foot-blurb{grid-column:1/-1}
   .menu{grid-template-columns:1fr}.menu-side{display:none}
@@ -542,3 +542,120 @@ main{outline:0}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   .mq-t{animation:none!important}
 }
+
+/* ==========================================================================
+   بهینه‌سازی ریسپانسیو (موبایل‌اول)
+   ========================================================================== */
+.footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.notice{bottom:calc(22px + env(safe-area-inset-bottom))}
+.cats .cn{font-size:clamp(36px,7.4vw,112px)}
+@media(max-width:1000px){
+  .page{padding-top:calc(68px + 5vh)}
+  .sec{padding-block:8vh}.arena{padding-block:10vh}.finale{padding-block:12vh}.manifest{padding-block:10vh 6vh}
+  .page-head{margin-bottom:4vh;padding-bottom:3vh}
+  .page-head .bignum b{font-size:clamp(56px,12vw,100px)}
+  .agrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:40px 22px}
+  .agrid .acard:nth-child(3n+2){margin-top:0}
+  .agrid .acard:nth-child(even){margin-top:44px}
+  .vgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+  .gallery .g1{margin-top:0}
+}
+@media(max-width:640px){
+  :root{--pad:18px}
+  .nav{gap:10px}.nav-actions{gap:8px}
+  .brand{gap:7px}.brand img{width:34px;height:34px}.brand b{font-size:24px}
+  .chip{padding:5px 11px;font-size:15px}.me{width:38px;height:38px;font-size:18px}
+  .burger{height:40px;padding-inline:11px}
+  .stamp{display:none}
+  .hero{padding-top:calc(68px + 2vh)}
+  .hero-h{font-size:clamp(56px,17vw,96px)}
+  .hero-tag{font-size:13.5px;margin-bottom:2vh}
+  .hero-desc{font-size:15px;line-height:1.95}
+  .hero-aside .row{display:grid;grid-template-columns:1fr;gap:10px}.hero-aside .btn{justify-content:center}
+  .hero-foot{padding-block:16px 74px}
+  .hero-foot li{font-size:14px;gap:10px}.ibub{width:36px;height:36px;font-size:16px}
+  .scroll-cue{width:46px;height:46px;top:-23px}
+  .bands{height:150px}.mq{font-size:30px}
+  .lit{font-size:clamp(26px,7.4vw,40px);line-height:1.65}
+  .sec-head{gap:14px;margin-bottom:4vh}.sec-head h2,.cats h2{font-size:clamp(40px,12vw,64px)}
+  .fgrid-home{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);padding-bottom:10px;scrollbar-width:none}
+  .fgrid-home::-webkit-scrollbar{display:none}
+  .fgrid-home .acard{flex:0 0 74%;scroll-snap-align:center}
+  .fgrid-home .acard.big{flex-basis:84%}.fgrid-home .acard.big .acard-art{aspect-ratio:4/5}
+  .more .btn{width:100%;justify-content:center;text-align:center}.more .bt{white-space:normal}
+  .arena-head h2{font-size:clamp(46px,14vw,72px)}
+  .duel{margin-top:6vh;gap:14px}
+  .side{aspect-ratio:3/4}.side figcaption{padding:12px 8px}.side figcaption b{font-size:18px}.side figcaption span{font-size:12px}
+  .side em{font-size:clamp(34px,10vw,48px)}.side em::after{display:none}
+  .pot b{font-size:72px}.coins i{width:72px;height:18px}
+  .tug{margin-top:7vh}.knot{width:40px;height:40px;margin-top:-20px;font-size:18px}
+  @keyframes knot{from{inset-inline-start:calc(36% - 20px)}to{inset-inline-start:calc(64% - 20px)}}
+  .arena-steps{margin-top:7vh;gap:6px}
+  .arena-steps li{grid-template-columns:auto 1fr;column-gap:14px;padding-block:18px 14px}
+  .arena-steps .ibub{grid-row:span 2;margin:0}.arena-steps b{font-size:24px}.arena-steps p{font-size:14.5px}
+  .how-grid{gap:10px}.hstep{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .hstep .num{grid-row:span 2;font-size:96px}.hstep h3{font-size:25px;margin:0}.hstep p{font-size:15px}
+  .cats{padding-block:4vh 8vh}.cats li a{padding-block:2px;gap:12px}.cats li a .ic{width:28px;height:28px}
+  .finale h2{font-size:clamp(44px,13vw,72px)}
+  .agrid{grid-template-columns:1fr 1fr;gap:34px 14px}
+  .agrid .acard:nth-child(even){margin-top:30px}
+  .agrid .acard-info{display:grid;gap:0}.agrid .acard-info h3{font-size:21px;line-height:1.35}.agrid .acard-info p{font-size:13px}
+  .agrid .acard-meta{font-size:12px;flex-wrap:wrap;gap:0}.agrid .acard-meta span:nth-child(2){display:none}.agrid .acard-meta span{padding-inline:8px}
+  .badge{font-size:11px;padding:3px 9px;top:8px;inset-inline-start:8px}
+  .filters{gap:18px;margin-bottom:5vh}.fld,.fld.grow{min-width:100%}.bignum.sm{order:-1}
+  .page-head h1{font-size:clamp(44px,14vw,72px)}
+  .pf-cover{height:34vh}.back{top:82px;padding:7px 14px;font-size:13px}
+  .pf-main .avatar.xl{--s:100px}.pf-main h1{font-size:clamp(44px,14vw,72px)}.pf-main h3{font-size:26px}
+  .lead{font-size:17px;line-height:2}
+  .contact{padding:22px}.invite{padding:26px 20px}.invite .btn{width:100%;justify-content:center}.invite h3{font-size:30px}
+  .su-sticky h1{font-size:clamp(40px,12vw,60px)}.su-sticky ol{display:none}
+  .su-form fieldset{margin-bottom:6vh}.su-form legend{font-size:32px}
+  .chips button{min-height:44px}.drop{padding:26px 14px}
+  .check{gap:12px}.su-form .btn{width:100%;justify-content:center}
+  .balance b{font-size:clamp(72px,24vw,110px)}
+  .ticket{padding:34px 24px 26px}.perf{margin-inline:-24px}.ticket h2 b{font-size:100px}.ticket .btn{justify-content:center}
+  .arena-hero{padding:26px 20px;border-radius:26px;margin-bottom:5vh}.ah-copy h1{font-size:clamp(42px,13vw,64px)}.ah-art{max-width:230px}.ah-copy .btn{flex:1;justify-content:center}
+  .vcard{padding:20px;border-radius:24px}.vcard h3{font-size:30px}
+  .metrics{grid-template-columns:1fr 1fr;gap:12px}.metric{padding:18px}.metric b{font-size:64px}.metric span{font-size:14px}.metric small{font-size:12px}
+  .tabs{gap:20px;overflow-x:auto;scrollbar-width:none}.tabs button{white-space:nowrap;min-height:44px}
+  .req{padding:18px}.req-a .btn{flex:1;justify-content:center}
+  .d-head h1{font-size:clamp(46px,14vw,76px)}.d-head>p{font-size:16px}
+  .arena-board{gap:14px;margin-top:5vh}.entry-who{gap:8px}.entry-who .avatar{--s:46px}.entry-who b{font-size:19px}.entry-who small{font-size:12px}
+  .entry h3{font-size:24px}.entry p{font-size:14px}.entry-act{gap:8px}.entry-act .btn{width:100%;justify-content:center}
+  .entry-wait,.empty-slot{padding:30px 10px}
+  .center-pot{padding:0}.center-pot b{font-size:72px}.center-pot small{margin-top:4px}
+  .tugbar.big{margin-top:5vh}
+  .d-grid{margin-top:6vh}.clay-box{padding:22px}.clay-box h3{font-size:28px}
+  .sheet{padding:26px 20px;border-radius:24px}.sheet .row .btn{flex:1;justify-content:center}
+  .modal{align-items:end;padding:10px}
+  .menu{padding:92px var(--pad) 30px}.menu li a{font-size:clamp(38px,12vw,60px)}.menu li a small{display:none}
+  .clause{gap:4px;padding-bottom:26px;margin-bottom:26px}.clause .cn{font-size:72px}.clause h3{font-size:28px}
+  .foot-top{gap:28px}
+}
+@media(max-width:400px){.burger .phase{display:none}.brand b{font-size:22px}.chip b{font-size:14px}}
+
+/* ---- دور دوم اصلاحات ریسپانسیو ---- */
+@media(max-width:1000px){
+  .pf-grid{display:flex;flex-direction:column;gap:18px}
+  .pf-main{display:contents}
+  .pf-main>:nth-child(n+9){order:2}
+  .pf-grid>.contact{order:1;margin-block:10px}
+  .pf-main h3{margin-top:14px}
+  .pf-main .gallery{margin-bottom:10px}
+}
+@media(max-width:640px){
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .filters .fld.grow{grid-column:1/-1}
+  .filters .fld{min-width:0}
+  .filters .bignum.sm{grid-column:1/-1;order:0;display:flex;align-items:center;gap:12px}
+  .filters .bignum.sm b{font-size:40px}.filters .bignum.sm span{margin:0}
+  .fld select{font-size:16px}
+  .ah-copy .row{display:grid;grid-template-columns:1fr;gap:10px}.ah-copy .btn{flex:none;width:100%;justify-content:center}
+  .su-form legend{font-size:27px;gap:12px;align-items:flex-start;line-height:1.35}
+  .su-form legend::before{flex:none;width:1.5em;height:1.5em;margin-top:.1em}
+  .coins.big i{width:64px;height:16px}.center-pot .coins{margin-bottom:4px}
+  .center-pot b{font-size:60px}
+  .req-a{display:grid;grid-template-columns:1fr 1fr}
+}
+.invite h3{border:0;padding:0;margin:0}
+@media(max-width:1000px){.pf-grid>.contact{align-self:stretch}}
