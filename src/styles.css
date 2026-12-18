@@ -6,7 +6,7 @@
 :root{
   --paper:#F2F3F0; --white:#fff; --mist:#E2E5E1; --moon:#9AA2A5; --slate:#4A5356; --ink:#101614; --forest:#0B2A1C;
   --leaf:#1E9B52; --lime:#C9F31D; --coral:#FF5A7A; --violet:#6F4CFF; --sun:#FFC62B;
-  --f-d:'Lalezar','Vazirmatn',system-ui,sans-serif; --f-b:'Vazirmatn',system-ui,sans-serif; --f-l:'Instrument Serif',Georgia,serif;
+  --f-d:'Lalezar','Vazirmatn Variable',system-ui,sans-serif; --f-b:'Vazirmatn Variable','Vazirmatn',system-ui,sans-serif; --f-l:'Instrument Serif',Georgia,serif;
   --ease:cubic-bezier(.2,.8,.2,1); --ease-io:cubic-bezier(.76,0,.24,1); --pad:clamp(20px,5vw,76px);
 }
 *{box-sizing:border-box;margin:0}
@@ -825,3 +825,46 @@ main{outline:0}
 
 .c-v{word-spacing:.3em}
 .acard-art::after,.ctile a::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(16,22,20,.18);z-index:1;pointer-events:none}
+
+/* ==== v4: هیرو به‌صورت ستون روان (لوگو + متن بدون هم‌پوشانی) ==== */
+.hero{grid-template-columns:minmax(0,1fr) minmax(300px,min(34vw,540px))}
+.hero-main{grid-row:1}
+.hero-side{grid-column:2;grid-row:1;align-self:stretch;display:flex;flex-direction:column;gap:2.5vh;min-height:0;padding-bottom:5vh}
+.hero-logo{position:relative;inset:auto;top:auto;flex:1 1 0;min-height:140px;max-height:540px;aspect-ratio:1;width:auto;max-width:100%;align-self:center;margin:0}
+.hero-logo .glow{inset:6%}
+.hero-logo .orbit{inset:6%}
+.hero-logo .lg{width:80%}
+.hero-aside{grid-column:auto;padding-bottom:0;flex:none}
+.menu-prev .pl.base .ml{display:grid;place-items:center}
+.menu-prev .ml .orbit{position:absolute;inset:8%;border-radius:50%;border:1.5px dashed rgba(255,255,255,.35);animation:spin 46s linear infinite reverse}
+.menu-prev .ml .orbit::after{content:"";position:absolute;top:-8px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--lime)}
+.menu-prev .ml img{width:70%}
+@media(max-width:1000px){
+  .hero{grid-template-columns:1fr;grid-template-rows:auto auto auto auto}
+  .hero-side{display:contents}
+  .hero-logo{order:1;justify-self:center;flex:none;width:min(54vw,300px);min-height:0;max-height:none;margin-top:1vh}
+  .hero-main{order:2;align-self:end;padding-bottom:2vh}
+  .hero-aside{order:3;padding-bottom:4vh}
+  .hero-foot{order:4}
+}
+@media(max-width:640px){
+  .hero-logo{width:min(46vw,190px)}
+  .hero-h{font-size:clamp(54px,16vw,88px)}
+  .hero-desc{font-size:14.5px;line-height:1.9}
+  .hero-aside{gap:18px}
+  .hero-aside .row{grid-template-columns:1.25fr 1fr;gap:8px}
+  .hero-aside .btn{padding:.95em .8em;font-size:14px}
+  .hero-foot{padding-block:14px 70px}
+}
+@media(max-width:430px){
+  .nav{gap:6px}.nav-actions{gap:6px}.brand{gap:5px}.brand b{font-size:21px}.brand img{width:30px;height:30px}
+  .chip{padding:4px 9px;font-size:14px;gap:4px}.me{width:34px;height:34px;font-size:16px}
+  .burger{height:36px;padding-inline:9px}.burger .phase{display:none}
+}
+@media(max-width:1000px){.hero-main,.hero-foot{grid-row:auto}.hero-logo,.hero-aside,.hero-main,.hero-foot{grid-column:1}}
+.hstep{--nc:var(--ink)}.hstep:nth-child(3){--nc:#fff}
+.hstep .num{-webkit-text-stroke:2px var(--nc)}
+.skip{top:14px;transform:translateY(-300%);transition:transform .3s var(--ease)}
+.skip:focus{transform:none}
+.ticket.hot{padding-top:72px}
+.ticket.hot .badge{top:24px;inset-inline-start:34px}

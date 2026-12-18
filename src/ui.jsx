@@ -83,7 +83,7 @@ export function Navbar({ route }) {
         <aside className="menu-side">
           <div className="menu-prev" aria-hidden="true">
             <div className={'pl base' + (shown < 0 ? ' on' : '')}>
-              <div className="ml"><svg viewBox="0 0 400 400"><defs><path id="mring" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0" /></defs><text><textPath href="#mring" textLength="1100" lengthAdjust="spacing">Artemoon — Art into Industry — Artemoon — Art into Industry — </textPath></text></svg><img src="/logo.png" alt="" /></div>
+              <div className="ml"><i className="orbit" /><img src="/logo.png" alt="" /></div>
             </div>
             {LINKS.map(([pth, t, d, c], i) => <div key={pth} className={'pl' + (shown === i ? ' on' : '')} style={{ '--c': c }}>
               <Art seed={'menu-' + pth} still /><div className="pcap"><b>{t}</b><small>{d}</small></div></div>)}
@@ -107,7 +107,7 @@ export function Footer() {
       <div><h4>هنرمندان</h4><a href="#/signup">ساخت پروفایل هنری</a><a href="#/artists">لیست هنرمندان</a><a href="#/challenges">چالش‌های فعال</a></div>
     </div>
     <div className="wave" aria-label="Artemoon">{word.map((c, i) => <span key={i} style={{ '--i': i }}>{c}</span>)}</div>
-    <small>© {fa(1405)} Artemoon، همه حقوق محفوظ است.</small>
+    <small>© ۱۴۰۵ Artemoon، همه حقوق محفوظ است.</small>
   </footer>
 }
 

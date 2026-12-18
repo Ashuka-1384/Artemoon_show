@@ -21,24 +21,24 @@ function Hero() {
     return () => { el.removeEventListener('pointermove', mv); cancelAnimationFrame(raf) }
   }, [])
   const feats = [['brush', 'پروفایل هنری با نمونه‌کار'], ['coin', 'دسترسی به راه‌های ارتباطی با توکن'], ['trophy', 'چالش یک‌به‌یک با رأی جامعه']]
-  const ring = 'Artemoon — Art into Industry — Artemoon — Art into Industry — Artemoon — Art into Industry — '
   return <section className="hero" ref={sec}>
     <video ref={v} src={TEASER_URL} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
     <div className="hero-tone" /><div className="hero-lens" /><div className="hero-cols" aria-hidden="true"><i /><i /><i /><i /></div>
-    <div className="hero-logo" aria-hidden="true">
-      <i className="glow" /><i className="orbit" />
-      <svg className="ring" viewBox="0 0 400 400"><defs><path id="hring" d="M200,200 m-178,0 a178,178 0 1,1 356,0 a178,178 0 1,1 -356,0" /></defs><text><textPath href="#hring" textLength="1110" lengthAdjust="spacing">{ring}</textPath></text></svg>
-      <span className="lg"><img src="/logo.png" alt="" /></span>
-    </div>
     <div className="hero-main">
       <h1 className="hero-h" aria-label="تبدیل هنر به صنعت">
         <Split as="span" text="تبدیل هنر" now delay={350} />
         <Split as="span" text="به صنعت" now delay={650} />
       </h1>
     </div>
-    <div className="hero-aside">
+    <div className="hero-side">
+      <div className="hero-logo" aria-hidden="true">
+        <i className="glow" /><i className="orbit" />
+        <span className="lg"><img src="/logo.png" alt="" /></span>
+      </div>
+      <div className="hero-aside">
       <p className="hero-desc">در آرتمون پروفایل و نمونه‌کارهایت را منتشر می‌کنی، در لیست هنرمندان دیده می‌شوی و با توکن به اطلاعات تماس هنرمند دلخواهت می‌رسی. با هنرمندان هم‌حوزه‌ات هم وارد چالش می‌شوی.</p>
       <div className="row"><Btn kind="lime" href="#/signup">ساخت پروفایل هنری</Btn><Btn kind="glass" href="#/artists">مشاهده هنرمندان</Btn></div>
+    </div>
     </div>
     <div className="hero-foot">
       <ul>{feats.map(([i, t], k) => <li key={t} style={{ '--k': k }}><span className="ibub"><Icon n={i} /></span>{t}</li>)}</ul>

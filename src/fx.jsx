@@ -42,9 +42,17 @@ export function useInView(opts = {}) {
   const ref = useRef(null); const [on, setOn] = useState(false)
   useEffect(() => {
     const el = ref.current; if (!el) return
-    if (reduced() || !('IntersectionObserver' in window)) { setOn(true); return }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } }, { threshold: opts.t ?? .18, rootMargin: '0px 0px -6% 0px' })
-    io.observe(el); return () => io.disconnect()
+    if (reduced()) { setOn(true); return }
+    const th = opts.t ?? .18
+    const check = () => {
+      const r = el.getBoundingClientRect(), vh = innerHeight
+      const vis = Math.min(r.bottom, vh * .96) - Math.max(r.top, 0)
+      if (r.height > 0 && vis > Math.min(r.height, vh * .9) * th) { setOn(true); off() }
+    }
+    const off = () => { removeEventListener('scroll', check); removeEventListener('resize', check) }
+    addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check()
+    const t = setTimeout(check, 400)
+    return () => { off(); clearTimeout(t) }
   }, [])
   return [ref, on]
 }
