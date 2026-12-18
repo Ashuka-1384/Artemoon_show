@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore, go } from './store.jsx'
-import { ARTISTS, CATEGORIES, GOALS, LEVELS, PACKS, TEASER_URL } from './data.js'
+import { ARTISTS, CATEGORIES, CAT_INFO, CONTACT_COST, GOALS, LEVELS, PACKS, TEASER_URL } from './data.js'
 import { ArtistCard, Avatar, Btn, ContactBox, Icon } from './ui.jsx'
 import { Art, ACC, Count, LitText, Marquee, MoonPhase, Reveal, Split, burst, fa, reduced, useInView } from './fx.jsx'
 
@@ -10,7 +10,7 @@ function Hero() {
   const [playing, setPlaying] = useState(true); const [muted, setMuted] = useState(true)
   const toggle = () => { const el = v.current; if (!el) return; if (el.paused) { el.play().catch(() => {}); setPlaying(true) } else { el.pause(); setPlaying(false) } }
   const sound = () => { const el = v.current; if (!el) return; el.muted = !el.muted; setMuted(el.muted) }
-  /* عدسیِ رنگ: ویدیو خاکستری است و زیر نشانگر، سبز و زنده می‌شود */
+  /* عدسیِ رنگ: ویدیو خاکستری است و زیر نشانگر، سبز و زنده می‌شود؛ لوگو هم کمی با نشانگر می‌چرخد */
   useEffect(() => {
     const el = sec.current; if (!el || reduced()) return
     let tx = .5, ty = .5, x = .5, y = .5, raf, auto = !matchMedia('(pointer:fine)').matches
@@ -21,11 +21,16 @@ function Hero() {
     return () => { el.removeEventListener('pointermove', mv); cancelAnimationFrame(raf) }
   }, [])
   const feats = [['brush', 'پروفایل هنری با نمونه‌کار'], ['coin', 'دسترسی به راه‌های ارتباطی با توکن'], ['trophy', 'چالش یک‌به‌یک با رأی جامعه']]
+  const ring = 'Artemoon — Art into Industry — Artemoon — Art into Industry — Artemoon — Art into Industry — '
   return <section className="hero" ref={sec}>
-    <video ref={v} src={TEASER_URL} poster="/logo.png" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
+    <video ref={v} src={TEASER_URL} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
     <div className="hero-tone" /><div className="hero-lens" /><div className="hero-cols" aria-hidden="true"><i /><i /><i /><i /></div>
+    <div className="hero-logo" aria-hidden="true">
+      <i className="glow" /><i className="orbit" />
+      <svg className="ring" viewBox="0 0 400 400"><defs><path id="hring" d="M200,200 m-178,0 a178,178 0 1,1 356,0 a178,178 0 1,1 -356,0" /></defs><text><textPath href="#hring" textLength="1110" lengthAdjust="spacing">{ring}</textPath></text></svg>
+      <span className="lg"><img src="/logo.png" alt="" /></span>
+    </div>
     <div className="hero-main">
-      <p className="hero-tag"><i className="live" /> شبکه حرفه‌ای هنرمندان</p>
       <h1 className="hero-h" aria-label="تبدیل هنر به صنعت">
         <Split as="span" text="تبدیل هنر" now delay={350} />
         <Split as="span" text="به صنعت" now delay={650} />
@@ -35,17 +40,11 @@ function Hero() {
       <p className="hero-desc">در آرتمون پروفایل و نمونه‌کارهایت را منتشر می‌کنی، در لیست هنرمندان دیده می‌شوی و با توکن به اطلاعات تماس هنرمند دلخواهت می‌رسی. با هنرمندان هم‌حوزه‌ات هم وارد چالش می‌شوی.</p>
       <div className="row"><Btn kind="lime" href="#/signup">ساخت پروفایل هنری</Btn><Btn kind="glass" href="#/artists">مشاهده هنرمندان</Btn></div>
     </div>
-    <div className="stamp" aria-hidden="true">
-      <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-        <text><textPath href="#circ">Artemoon  Art into Industry  Artemoon  Art into Industry  </textPath></text></svg>
-      <img src="/logo.png" alt="" />
-    </div>
     <div className="hero-foot">
       <ul>{feats.map(([i, t], k) => <li key={t} style={{ '--k': k }}><span className="ibub"><Icon n={i} /></span>{t}</li>)}</ul>
       <div className="teaser-ctl"><span>تیزر آرتمون</span>
         <button onClick={sound} aria-label={muted ? 'پخش صدا' : 'قطع صدا'}><Icon n={muted ? 'mute' : 'vol'} /></button>
         <button onClick={toggle} aria-label={playing ? 'توقف ویدیو' : 'پخش ویدیو'}><Icon n={playing ? 'pause' : 'play'} /></button></div>
-      <a className="scroll-cue" href="#manifest" onClick={e => { e.preventDefault(); document.getElementById('manifest')?.scrollIntoView({ behavior: 'smooth' }) }} aria-label="ادامه"><Icon n="down" /></a>
     </div>
   </section>
 }
@@ -70,35 +69,68 @@ function Arena() {
   </section>
 }
 
+/* ============================== مانیفست ============================== */
+function Manifest() {
+  const a = ARTISTS[0]; const stats = [[ARTISTS.length, 'هنرمند عضو'], [CATEGORIES.length, 'حوزه هنری'], [CONTACT_COST, 'توکن برای ارتباط'], [10, 'توکن جایزه یک چالش']]
+  return <section className="manifest" id="manifest">
+    <div className="mf-grid">
+      <div className="mf-text">
+        <span className="mf-tag"><Icon n="leaf" /> درباره آرتمون</span>
+        <LitText text="آرتمون جایی است که هنرمند فقط دیده نمی‌شود؛ {پیدا} می‌شود، صدا می‌زند و با اثرش به {میدان} می‌آید. اینجا هر پروفایل یک {ویترین} است و هر چالش یک {نمایش} {زنده}." />
+      </div>
+      <div className="mf-vis" aria-hidden="true">
+        <div className="mf-card pa"><div className="mf-art"><Art seed={a.id} /></div><div className="mf-cap"><b>{a.name}</b><small>{a.cat} / {a.city}</small></div><span className="mf-lab">ویترین</span></div>
+        <div className="mf-card pb">
+          <div className="mf-vs"><Avatar a={{ name: 'سارا', id: 'sara' }} size="lg" /><em>VS</em><Avatar a={{ name: 'آرمان', id: 'you' }} size="lg" /></div>
+          <div className="mf-tug"><i /><span><Icon n="coin" /></span></div>
+          <div className="mf-pr"><b>{fa(10)} توکن</b><small>جایزه برنده</small></div><span className="mf-lab">نمایش زنده</span>
+        </div>
+      </div>
+    </div>
+    <dl className="mf-stats">{stats.map(([n, t]) => <div key={t}><dt><Count to={n} /></dt><dd>{t}</dd></div>)}</dl>
+  </section>
+}
+
+/* ============================== حوزه‌های هنری ============================== */
+function CatGrid() {
+  return <section className="cats">
+    <header className="sec-head"><Split text="حوزه‌های هنری" as="h2" /><p>یازده حوزه، یک جامعه. حوزه‌ات را انتخاب کن و مستقیم به فهرست هنرمندان همان حوزه برو.</p></header>
+    <ul className="cgrid">{CATEGORIES.map((c, i) => {
+      const list = ARTISTS.filter(a => a.cat === c)
+      return <li key={c} className={'ctile t' + i} style={{ '--c': ACC[i % ACC.length] }}>
+        <a href={'#/artists'} onClick={e => { e.preventDefault(); sessionStorage.setItem('cat', c); go('/artists') }} data-cursor="مشاهده">
+          <Art seed={'cat-' + c} />
+          <span className="ct-top"><span className="ct-n">{fa(list.length)} هنرمند</span><span className="ct-go"><Icon n="arrow" /></span></span>
+          <span className="ct-cap"><b>{c}</b><small>{CAT_INFO[c]}</small>
+            {list.length > 0 && <span className="ct-av">{list.slice(0, 3).map(a => <Avatar key={a.id} a={a} size="sm" />)}</span>}</span>
+        </a></li>
+    })}</ul>
+  </section>
+}
+
 export function Home() {
   const promoted = ARTISTS.filter(a => a.promoted)
-  const how = [['۱', 'ثبت‌نام و ساخت پروفایل', 'اطلاعات حرفه‌ای و حداقل یک نمونه‌کار ثبت کنید.'], ['۲', 'دیده‌شدن در شبکه', 'پروفایل شما در لیست هنرمندان نمایش داده می‌شود.'], ['۳', 'ارتباط با توکن', 'با توکن به اطلاعات تماس هنرمند دلخواه دسترسی پیدا کنید.']]
+  const how = [['۱', 'ثبت‌نام و ساخت پروفایل', 'اطلاعات حرفه‌ای و حداقل یک نمونه‌کار ثبت کنید.', 'users'], ['۲', 'دیده‌شدن در شبکه', 'پروفایل شما در لیست هنرمندان نمایش داده می‌شود.', 'star'], ['۳', 'ارتباط با توکن', 'با توکن به اطلاعات تماس هنرمند دلخواه دسترسی پیدا کنید.', 'coin']]
   return <>
     <Hero />
     <div className="bands" aria-hidden="true"><Marquee items={CATEGORIES} className="m1" /><Marquee items={CATEGORIES.slice().reverse()} rev className="m2" /></div>
 
-    <section className="manifest" id="manifest">
-      <LitText text="آرتمون جایی است که هنرمند فقط دیده نمی‌شود؛ پیدا می‌شود، صدا می‌زند و با اثرش به میدان می‌آید. اینجا هر پروفایل یک ویترین است و هر چالش یک نمایش زنده." />
-    </section>
+    <Manifest />
 
     <section className="sec featured">
-      <header className="sec-head"><Split text="هنرمندان برجسته" as="h2" /><p>هنرمندانی که با ارتقای پروفایل، در صدر نمایش هستند.</p></header>
+      <header className="sec-head"><div><Split text="هنرمندان برجسته" as="h2" /><p>هنرمندانی که با ارتقای پروفایل، در صدر نمایش هستند.</p></div><Btn kind="ghost" href="#/artists">همه هنرمندان</Btn></header>
       <div className="fgrid-home">{promoted.map((a, i) => <ArtistCard key={a.id} a={a} big={i === 0} />)}</div>
-      <div className="more"><Btn kind="ink" href="#/profile">می‌خواهید اینجا باشید؟ پروفایل خود را ارتقا دهید</Btn></div>
+      <div className="promo"><div><b>می‌خواهید اینجا باشید؟</b><span>با ارتقای پروفایل، در صدر هنرمندان برجسته دیده شوید.</span></div><Btn kind="ink" href="#/profile">ارتقای پروفایل</Btn></div>
     </section>
 
     <Arena />
 
     <section className="sec how">
       <header className="sec-head"><Split text="آرتمون چگونه کار می‌کند؟" as="h2" /></header>
-      <div className="how-grid">{how.map(([n, t, d], i) => <Reveal key={n} kind="line" delay={i * 140} className="hstep"><span className="num">{n}</span><h3>{t}</h3><p>{d}</p></Reveal>)}</div>
+      <div className="how-grid">{how.map(([n, t, d, ic], i) => <Reveal key={n} kind="wipe" delay={i * 140} className="hstep"><span className="num">{n}</span><span className="ibub"><Icon n={ic} /></span><h3>{t}</h3><p>{d}</p></Reveal>)}</div>
     </section>
 
-    <section className="cats">
-      <header className="sec-head"><Split text="حوزه‌های هنری" as="h2" /><p>یک حوزه را انتخاب کن و مستقیم به فهرست همان هنرمندان برو.</p></header>
-      <ul>{CATEGORIES.map((c, i) => <li key={c} style={{ '--c': ACC[i % ACC.length] }}>
-        <a href={'#/artists?c=' + c} onClick={() => { sessionStorage.setItem('cat', c); go('/artists') }}><span className="cn">{c}</span><span className="cc">{fa(ARTISTS.filter(a => a.cat === c).length)} هنرمند</span><Icon n="arrow" /></a></li>)}</ul>
-    </section>
+    <CatGrid />
 
     <section className="finale">
       <div className="fin-moon" aria-hidden="true"><img src="/logo.png" alt="" /></div>

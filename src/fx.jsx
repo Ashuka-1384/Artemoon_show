@@ -73,17 +73,18 @@ export function Count({ to, dur = 1400 }) {
   return <span ref={ref}>{fa(v)}</span>
 }
 
-/* متن مانیفست: با اسکرول واژه‌ها روشن می‌شوند */
+/* متن مانیفست: با اسکرول واژه‌ها روشن می‌شوند؛ واژه‌های داخل {} تأکید رنگی می‌گیرند */
 export function LitText({ text, className = '' }) {
-  const ref = useRef(null); const words = text.split(' '); const [lit, setLit] = useState(reduced() ? words.length : 0)
+  const words = text.split(' ').map(w => ({ w: w.replace(/[{}]/g, ''), em: /[{}]/.test(w) }))
+  const ref = useRef(null); const [lit, setLit] = useState(reduced() ? words.length : 0)
   useEffect(() => {
     if (reduced()) return
     const f = () => { const el = ref.current; if (!el) return; const b = el.getBoundingClientRect(); const vh = innerHeight
-      const p = Math.min(1, Math.max(0, (vh * .85 - b.top) / (b.height + vh * .35))); setLit(Math.round(p * words.length)) }
+      const p = Math.min(1, Math.max(0, (vh * .88 - b.top) / (b.height + vh * .3))); setLit(Math.round(p * words.length)) }
     f(); addEventListener('scroll', f, { passive: true }); addEventListener('resize', f)
     return () => { removeEventListener('scroll', f); removeEventListener('resize', f) }
   }, [])
-  return <p ref={ref} className={'lit ' + className}>{words.map((w, i) => <span key={i} className={i < lit ? 'on' : ''}>{w} </span>)}</p>
+  return <p ref={ref} className={'lit ' + className}>{words.map((o, i) => [<span key={i} className={(i < lit ? 'on ' : '') + (o.em ? 'em' : '')}>{o.w}</span>, ' '])}</p>
 }
 
 /* پیشرفتِ اسکرول → فاز ماه */

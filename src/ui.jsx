@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useStore, go } from './store.jsx'
 import { CONTACT_COST } from './data.js'
 import { Art, MoonPhase, useScroll, fa, burst } from './fx.jsx'
@@ -24,6 +25,7 @@ const P = {
   quote: 'M7 8H5a2 2 0 0 0-2 2v4h5v-4H5M17 8h-2a2 2 0 0 0-2 2v4h5v-4h-3', image: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 17l5-5 4 4 3-3 6 6M9 9.5h.01',
   leaf: 'M5 19c0-8 5-13 15-14 0 10-5 15-13 15M5 19c2-4 5-7 9-9',
   down: 'M12 5v14M6 13l6 6 6-6',
+  copy: 'M9 9h10v11H9zM5 15V4h10',
 }
 export const Icon = ({ n, fill, className = '' }) => <svg className={'ic' + (fill ? ' fill' : '') + ' ' + className} viewBox="0 0 24 24" aria-hidden="true"><path d={P[n]} /></svg>
 
@@ -34,19 +36,28 @@ export function Btn({ href, onClick, type, kind = '', sm, disabled, children }) 
   return href ? <a className={c} href={href} onClick={onClick}>{inner}</a> : <button className={c} type={type || 'button'} onClick={onClick} disabled={disabled}>{inner}</button>
 }
 
-export const LINKS = [['/', 'خانه', 'آغاز مسیر'], ['/artists', 'هنرمندان', 'پروفایل‌ها را ببین'], ['/challenges', 'چالش‌ها', 'دو اثر، یک جایزه'], ['/challenges/mine', 'چالش‌های من', 'درخواست‌ها و رقابت‌ها'], ['/wallet', 'کیف توکن', 'اعتبار و بسته‌ها'], ['/terms', 'قوانین', 'قواعد بازی']]
+export const LINKS = [
+  ['/', 'خانه', 'آغاز مسیر و تیزر آرتمون', '#C9F31D', 'leaf'],
+  ['/artists', 'هنرمندان', 'پروفایل‌ها را ببین و ارتباط بگیر', '#FF5A7A', 'users'],
+  ['/challenges', 'چالش‌ها', 'دو اثر، یک جایزه؛ رأی بده', '#8E73FF', 'trophy'],
+  ['/challenges/mine', 'چالش‌های من', 'درخواست‌ها و رقابت‌های شما', '#37D0C6', 'send'],
+  ['/wallet', 'کیف توکن', 'موجودی، بسته‌ها و خرید توکن', '#FFC62B', 'coin'],
+  ['/terms', 'قوانین', 'قواعد بازی؛ کوتاه و روشن', '#C9F31D', 'check'],
+]
 
 export function Navbar({ route }) {
-  const { user, tokens } = useStore(); const [open, setOpen] = useState(false)
+  const { user, tokens } = useStore(); const [open, setOpen] = useState(false); const [hov, setHov] = useState(-1)
   const { y, p, dir } = useScroll(); const home = route === '/'
   const [bump, setBump] = useState(false); const prev = useRef(tokens)
   useEffect(() => { if (prev.current !== tokens) { setBump(true); const t = setTimeout(() => setBump(false), 700); prev.current = tokens; return () => clearTimeout(t) } }, [tokens])
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; const k = e => e.key === 'Escape' && setOpen(false); addEventListener('keydown', k); return () => { removeEventListener('keydown', k); document.body.style.overflow = '' } }, [open])
   useEffect(() => { setOpen(false) }, [route])
+  useEffect(() => { if (!open) setHov(-1) }, [open])
   const cls = 'nav' + ((open || (home && y < 60)) ? ' over' : ' solid') + (dir > 0 && y > 320 && !open ? ' hide' : '')
+  const shown = hov >= 0 ? hov : -1
   return <>
     <header className={cls}>
-      <a className="brand" href="#/"><img src="/logo.png" alt="" /><b>Artemoon</b><span className="issue">شمارهٔ {fa(1)}</span></a>
+      <a className="brand" href="#/"><img src="/logo.png" alt="" /><b>Artemoon</b></a>
       <nav className="nav-links" aria-label="اصلی">
         {[LINKS[1], LINKS[2], LINKS[4]].map(([pth, t]) => <a key={pth} href={'#' + pth} className={route === pth ? 'on' : ''}>{t}</a>)}
       </nav>
@@ -57,9 +68,32 @@ export function Navbar({ route }) {
       </div>
     </header>
     <div className={'menu' + (open ? ' open' : '')} aria-hidden={!open}>
-      <ul>{LINKS.map(([pth, t, d], i) => <li key={pth} style={{ '--i': i }}><a tabIndex={open ? 0 : -1} href={'#' + pth} onClick={() => setOpen(false)} className={route === pth ? 'on' : ''}><span>{t}</span><small>{d}</small></a></li>)}</ul>
-      <div className="menu-side"><p>آرتمون</p><span>تبدیل هنر به صنعت</span>
-        <a tabIndex={open ? 0 : -1} href="#/signup" onClick={() => setOpen(false)}>ساخت پروفایل هنری</a></div>
+      <div className="menu-bg" aria-hidden="true"><i /><i /><i /></div>
+      <div className="menu-in">
+        <nav className="menu-list" aria-label="منوی کامل">
+          <ul onMouseLeave={() => setHov(-1)}>{LINKS.map(([pth, t, d, c, ic], i) =>
+            <li key={pth} style={{ '--i': i, '--c': c }} className={route === pth ? 'cur' : ''} onMouseEnter={() => setHov(i)} onFocus={() => setHov(i)}>
+              <a tabIndex={open ? 0 : -1} href={'#' + pth} onClick={() => setOpen(false)}>
+                <span className="mi"><Icon n={ic} /></span>
+                <span className="mt"><b>{t}</b><small>{d}</small></span>
+                <span className="ma"><Icon n="arrow" /></span>
+              </a></li>)}</ul>
+          <div className="menu-foot"><span>Artemoon</span><small>تبدیل هنر به صنعت</small></div>
+        </nav>
+        <aside className="menu-side">
+          <div className="menu-prev" aria-hidden="true">
+            <div className={'pl base' + (shown < 0 ? ' on' : '')}>
+              <div className="ml"><svg viewBox="0 0 400 400"><defs><path id="mring" d="M200,200 m-176,0 a176,176 0 1,1 352,0 a176,176 0 1,1 -352,0" /></defs><text><textPath href="#mring" textLength="1100" lengthAdjust="spacing">Artemoon — Art into Industry — Artemoon — Art into Industry — </textPath></text></svg><img src="/logo.png" alt="" /></div>
+            </div>
+            {LINKS.map(([pth, t, d, c], i) => <div key={pth} className={'pl' + (shown === i ? ' on' : '')} style={{ '--c': c }}>
+              <Art seed={'menu-' + pth} still /><div className="pcap"><b>{t}</b><small>{d}</small></div></div>)}
+          </div>
+          <div className="menu-acts">
+            <a className="chip" tabIndex={open ? 0 : -1} href="#/wallet" onClick={() => setOpen(false)}><Icon n="coin" /><b>{fa(tokens)}</b><span>توکن</span></a>
+            <a className="menu-cta" tabIndex={open ? 0 : -1} href={user ? '#/profile' : '#/signup'} onClick={() => setOpen(false)}>{user ? 'پروفایل من' : 'ساخت پروفایل هنری'}<Icon n="arrow" /></a>
+          </div>
+        </aside>
+      </div>
     </div>
   </>
 }
@@ -81,42 +115,69 @@ export function Avatar({ a, size = '' }) {
   return <div className={'avatar ' + size}><Art seed={'av' + (a.id || a.name)} still /><b>{a.name[0]}</b></div>
 }
 
+/* کارت هنرمند: همه‌ی اطلاعات داخل خود کارت؛ تمیز و یکدست */
 export function ArtistCard({ a, big }) {
+  const open = () => go('/artist/' + a.id)
   return (
-    <article className={'acard' + (big ? ' big' : '')} onClick={() => go('/artist/' + a.id)} data-cursor="مشاهده">
-      <div className="acard-art"><Art seed={a.id} />{a.promoted && <span className="badge"><Icon n="star" fill /> برجسته</span>}</div>
-      <div className="acard-info"><h3>{a.name}</h3><p>{a.cat}</p></div>
-      <div className="acard-meta"><span>{a.city}</span><span>{a.level}</span><span><Icon n="star" fill /> {fa(a.rating)}</span></div>
+    <article className={'acard' + (big ? ' big' : '')} onClick={open} onKeyDown={e => e.key === 'Enter' && open()} tabIndex={0} role="link" aria-label={`${a.name}، ${a.cat}`} data-cursor="مشاهده">
+      <div className="acard-art">
+        <Art seed={a.id} />
+        {a.promoted && <span className="badge"><Icon n="star" fill /> برجسته</span>}
+        <span className="rate"><Icon n="star" fill /> {fa(a.rating)}</span>
+        <div className="acard-label">
+          <div><h3>{a.name}</h3><p><span>{a.cat}</span><i aria-hidden="true" /><span>{a.city}</span></p></div>
+          <span className="go" aria-hidden="true"><Icon n="arrow" /></span>
+        </div>
+      </div>
     </article>
   )
 }
 
-/* پنجره‌ی اطلاعات تماس: قفلِ تار که با توکن باز می‌شود */
-const SCR = '0123456789@abcdefg'
-function Scramble({ text }) {
-  const [t, setT] = useState(text.replace(/\S/g, '•'))
+/* اطلاعات تماس: قفل شفاف → با توکن باز می‌شود، با امکان تماس، ایمیل و کپی */
+const FA = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d])
+const NUM = '۰۱۲۳۴۵۶۷۸۹', ALPHA = 'abcdefghijklmnopqrstuvwxyz0123456789'
+function Scramble({ text, chars }) {
+  const [t, setT] = useState(text.replace(/[^\s@.]/g, '•'))
   useEffect(() => {
     let f = 0
-    const id = setInterval(() => { f++; setT(text.split('').map((c, i) => (c === ' ' || i < f / 1.4) ? c : SCR[Math.floor(Math.random() * SCR.length)]).join('')); if (f > text.length * 1.4 + 2) { clearInterval(id); setT(text) } }, 38)
+    const id = setInterval(() => { f++; setT(text.split('').map((c, i) => (/[\s@.]/.test(c) || i < f / 1.3) ? c : chars[Math.floor(Math.random() * chars.length)]).join('')); if (f > text.length * 1.3 + 2) { clearInterval(id); setT(text) } }, 36)
     return () => clearInterval(id)
   }, [text])
   return <span dir="ltr">{t}</span>
 }
+function CopyBtn({ value }) {
+  const [ok, setOk] = useState(false)
+  const copy = async () => { try { await navigator.clipboard.writeText(value); } catch { const t = document.createElement('textarea'); t.value = value; document.body.appendChild(t); t.select(); try { document.execCommand('copy') } catch {} t.remove() } setOk(true); setTimeout(() => setOk(false), 1600) }
+  return <button type="button" className={'cbtn' + (ok ? ' ok' : '')} onClick={copy} aria-label="کپی"><Icon n={ok ? 'check' : 'copy'} /><span>{ok ? 'کپی شد' : 'کپی'}</span></button>
+}
 export function ContactBox({ a }) {
   const { user, tokens, unlocked, unlock } = useStore(); const [confirm, setConfirm] = useState(false)
-  if (unlocked.includes(a.id)) return <aside className="contact open"><h4>اطلاعات تماس</h4><p><Icon n="phone" /> <Scramble text={a.phone} /></p><p><Icon n="mail" /> <Scramble text={a.email} /></p><small>ارتباط باز شد؛ همین حالا پیام بدهید.</small></aside>
+  const isOpen = unlocked.includes(a.id)
+  const phoneFa = FA(a.phone), tel = a.phone.replace(/\s/g, '')
+  const maskP = phoneFa.slice(0, 4) + ' ••• ••••', maskE = '••••••@' + '••••••.ir'
   const click = () => { if (!user) return go('/signup'); if (tokens < CONTACT_COST) return go('/wallet'); setConfirm(true) }
   return (
-    <aside className="contact">
-      <h4>اطلاعات تماس</h4>
-      <div className="veil"><p><Icon n="phone" /> <span dir="ltr">۰۹۱۲ ••• ••••</span></p><p><Icon n="mail" /> <span dir="ltr">••••@••••.ir</span></p><i className="lockbadge"><Icon n="lock" /></i></div>
-      <Btn kind="lime" onClick={click}>راه‌های ارتباطی؛ {fa(CONTACT_COST)} توکن</Btn>
-      {!user && <small>برای مشاهده باید ثبت‌نام کنید و توکن بخرید.</small>}
-      {confirm && <div className="modal" onClick={() => setConfirm(false)}><div className="sheet" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
-        <h3>تأیید نمایش اطلاعات تماس</h3>
-        <p>{fa(CONTACT_COST)} توکن از موجودی شما ({fa(tokens)}) کسر می‌شود.</p>
+    <aside className={'contact' + (isOpen ? ' open' : '')} aria-live="polite">
+      <header className="c-head"><span className="c-ic"><Icon n={isOpen ? 'check' : 'lock'} /></span><div><h4>اطلاعات تماس</h4><small>{isOpen ? 'ارتباط باز شد؛ همین حالا پیام بدهید' : 'با توکن باز می‌شود'}</small></div></header>
+      <div className="c-row">
+        <span className="c-l"><Icon n="phone" /> شماره تماس</span>
+        <b className={'c-v' + (isOpen ? '' : ' mask')}>{isOpen ? <Scramble text={phoneFa} chars={NUM} /> : <span dir="ltr">{maskP}</span>}</b>
+        {isOpen && <div className="c-a"><a className="abtn" href={'tel:' + tel}><Icon n="phone" /> تماس</a><CopyBtn value={tel} /></div>}
+      </div>
+      <div className="c-row">
+        <span className="c-l"><Icon n="mail" /> ایمیل</span>
+        <b className={'c-v' + (isOpen ? '' : ' mask')}>{isOpen ? <Scramble text={a.email} chars={ALPHA} /> : <span dir="ltr">{maskE}</span>}</b>
+        {isOpen && <div className="c-a"><a className="abtn" href={'mailto:' + a.email}><Icon n="send" /> ارسال ایمیل</a><CopyBtn value={a.email} /></div>}
+      </div>
+      {!isOpen && <>
+        <Btn kind="lime" onClick={click}>باز کردن اطلاعات تماس <span className="cost"><Icon n="coin" /> {fa(CONTACT_COST)} توکن</span></Btn>
+        <small className="c-note">{user ? `موجودی شما: ${fa(tokens)} توکن` : 'برای مشاهده باید ثبت‌نام کنید و توکن بخرید.'}</small>
+      </>}
+      {confirm && createPortal(<div className="modal" onClick={() => setConfirm(false)}><div className="sheet" role="dialog" aria-modal="true" aria-label="تأیید نمایش اطلاعات تماس" onClick={e => e.stopPropagation()}>
+        <h3>باز کردن اطلاعات تماس {a.name}</h3>
+        <p>{fa(CONTACT_COST)} توکن از موجودی شما ({fa(tokens)} توکن) کسر می‌شود و اطلاعات تماس برای همیشه برایتان باز می‌ماند.</p>
         <div className="row"><Btn kind="lime" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 'coin', 18); unlock(a.id, CONTACT_COST); setConfirm(false) }}>تأیید و پرداخت</Btn><Btn kind="ghost" onClick={() => setConfirm(false)}>انصراف</Btn></div>
-      </div></div>}
+      </div></div>, document.body)}
     </aside>
   )
 }
