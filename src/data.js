@@ -28,3 +28,7 @@ export const CAT_INFO = {
   'فیلمبرداری و تدوین':'قاب، ریتم و روایت تصویری',
   'صنایع دستی':'سنت در دستان امروز؛ ساخته دست هنرمند'
 }
+
+// حساب نمایشی مالک؛ در نسخه‌ی واقعی باید فقط سمت سرور بررسی شود
+export const OWNER = { phone:'09120000000', pass:'Owner@1405' }
+export const phoneKey = s => String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'')

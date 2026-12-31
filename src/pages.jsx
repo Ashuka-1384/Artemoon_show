@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore, go } from './store.jsx'
 import { ARTISTS, CATEGORIES, CAT_INFO, CONTACT_COST, GOALS, LEVELS, PACKS, TEASER_URL } from './data.js'
 import { ArtistCard, Avatar, Btn, ContactBox, Icon } from './ui.jsx'
+import { News } from './admin.jsx'
+import { phoneKey } from './data.js'
 import { Art, ACC, Count, LitText, Marquee, MoonPhase, Reveal, Split, burst, fa, reduced, useInView } from './fx.jsx'
 
 /* ============================== هیرو ============================== */
@@ -109,12 +111,14 @@ function CatGrid() {
 }
 
 export function Home() {
-  const promoted = ARTISTS.filter(a => a.promoted)
+  const { hidden } = useStore()
+  const promoted = ARTISTS.filter(a => a.promoted && !hidden(a.name))
   const how = [['۱', 'ثبت‌نام و ساخت پروفایل', 'اطلاعات حرفه‌ای و حداقل یک نمونه‌کار ثبت کنید.', 'users'], ['۲', 'دیده‌شدن در شبکه', 'پروفایل شما در لیست هنرمندان نمایش داده می‌شود.', 'star'], ['۳', 'ارتباط با توکن', 'با توکن به اطلاعات تماس هنرمند دلخواه دسترسی پیدا کنید.', 'coin']]
   return <>
     <Hero />
     <div className="bands" aria-hidden="true"><Marquee items={CATEGORIES} className="m1" /><Marquee items={CATEGORIES.slice().reverse()} rev className="m2" /></div>
 
+    <News />
     <Manifest />
 
     <section className="sec featured">
@@ -142,9 +146,10 @@ export function Home() {
 
 /* ============================== هنرمندان ============================== */
 export function Artists() {
+  const { hidden } = useStore()
   const [q, setQ] = useState(''), [cat, setCat] = useState(sessionStorage.getItem('cat') || ''), [city, setCity] = useState('')
   const cities = [...new Set(ARTISTS.map(a => a.city))]
-  const list = ARTISTS.filter(a => (!cat || a.cat === cat) && (!city || a.city === city) && (a.name + a.skills).includes(q)).sort((x, y) => y.promoted - x.promoted)
+  const list = ARTISTS.filter(a => !hidden(a.name) && (!cat || a.cat === cat) && (!city || a.city === city) && (a.name + a.skills).includes(q)).sort((x, y) => y.promoted - x.promoted)
   return <section className="page artists">
     <header className="page-head"><div><Split text="هنرمندان آرتمون" as="h1" now /><p>پروفایل‌ها را ببین، با توکن ارتباط بگیر و برای چالش دعوت کن.</p></div><div className="bignum"><b>{fa(list.length)}</b><span>هنرمند در فهرست</span></div></header>
     <div className="filters">
@@ -158,7 +163,8 @@ export function Artists() {
 }
 
 export function ArtistProfile({ id }) {
-  const a = ARTISTS.find(x => x.id === id); if (!a) return <section className="page"><h1>هنرمند پیدا نشد</h1><Btn href="#/artists">بازگشت به هنرمندان</Btn></section>
+  const { hidden } = useStore()
+  const a = ARTISTS.find(x => x.id === id); if (!a || hidden(a.name)) return <section className="page"><h1>هنرمند پیدا نشد</h1><Btn href="#/artists">بازگشت به هنرمندان</Btn></section>
   return <section className="pf">
     <div className="pf-cover"><Art seed={a.id} /><a className="back" href="#/artists"><Icon n="arrowR" /> همه هنرمندان</a></div>
     <div className="pf-grid">
@@ -196,7 +202,7 @@ function ChallengeInvite({ artist }) {
 
 /* ============================== ثبت‌نام ============================== */
 export function Signup() {
-  const { setUser, user } = useStore()
+  const { setUser, user, accounts, setAccounts } = useStore()
   const [f, setF] = useState({ name: '', nid: '', email: '', phone: '', pass: '', pass2: '', stage: '', cat: '', skills: '', level: '', path: '', year: '', city: '', bio: '', goals: [], wtitle: '', wtype: '', wrole: '', t1: false, t2: false, t3: false })
   const [err, setErr] = useState(''); const [file, setFile] = useState('')
   const set = (k, v) => setF(p => ({ ...p, [k]: v }))
@@ -205,7 +211,12 @@ export function Signup() {
     e.preventDefault()
     if (f.pass !== f.pass2) return setErr('رمز عبور و تکرار آن یکسان نیست.')
     if (!f.t1 || !f.t2 || !f.t3) return setErr('لطفاً هر سه تأیید نهایی را انتخاب کنید.')
-    setErr(''); setUser(f); go('/profile')
+    const phone = phoneKey(f.phone)
+    if (accounts.some(a => a.phone === phone)) return setErr('با این شماره قبلاً حساب ساخته شده است.')
+    const { pass, pass2, ...profile } = f
+    setAccounts(l => [...l, { phone, name: f.name, pass, role: 'user', active: true }])
+    try { localStorage.setItem('am_profile_' + phone, JSON.stringify(profile)) } catch {}
+    setErr(''); setUser(profile); go('/profile')
   }
   const R = (k, label, type = 'text') => <label className="fld">{label}<input required type={type} value={f[k]} onChange={e => set(k, e.target.value)} /></label>
   const done = [f.name && f.nid && f.email && f.phone && f.pass && f.pass2, f.cat && f.skills && f.level && f.path && f.city, f.bio && f.goals.length, f.wtitle && f.wtype && f.wrole && file, f.t1 && f.t2 && f.t3].map(Boolean)

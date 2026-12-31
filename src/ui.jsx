@@ -25,6 +25,7 @@ const P = {
   quote: 'M7 8H5a2 2 0 0 0-2 2v4h5v-4H5M17 8h-2a2 2 0 0 0-2 2v4h5v-4h-3', image: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 17l5-5 4 4 3-3 6 6M9 9.5h.01',
   leaf: 'M5 19c0-8 5-13 15-14 0 10-5 15-13 15M5 19c2-4 5-7 9-9',
   down: 'M12 5v14M6 13l6 6 6-6',
+  chat: 'M4 5h16v11H9l-5 4z',
   copy: 'M9 9h10v11H9zM5 15V4h10',
 }
 export const Icon = ({ n, fill, className = '' }) => <svg className={'ic' + (fill ? ' fill' : '') + ' ' + className} viewBox="0 0 24 24" aria-hidden="true"><path d={P[n]} /></svg>
@@ -42,11 +43,12 @@ export const LINKS = [
   ['/challenges', 'چالش‌ها', 'دو اثر، یک جایزه؛ رأی بده', '#8E73FF', 'trophy'],
   ['/challenges/mine', 'چالش‌های من', 'درخواست‌ها و رقابت‌های شما', '#37D0C6', 'send'],
   ['/wallet', 'کیف توکن', 'موجودی، بسته‌ها و خرید توکن', '#FFC62B', 'coin'],
+  ['/support', 'پشتیبانی', 'گفت‌وگو با تیم آرتمون', '#FF5A7A', 'chat'],
   ['/terms', 'قوانین', 'قواعد بازی؛ کوتاه و روشن', '#C9F31D', 'check'],
 ]
 
 export function Navbar({ route }) {
-  const { user, tokens } = useStore(); const [open, setOpen] = useState(false); const [hov, setHov] = useState(-1)
+  const { user, tokens, staff } = useStore(); const [open, setOpen] = useState(false); const [hov, setHov] = useState(-1)
   const { y, p, dir } = useScroll(); const home = route === '/'
   const [bump, setBump] = useState(false); const prev = useRef(tokens)
   useEffect(() => { if (prev.current !== tokens) { setBump(true); const t = setTimeout(() => setBump(false), 700); prev.current = tokens; return () => clearTimeout(t) } }, [tokens])
@@ -62,8 +64,9 @@ export function Navbar({ route }) {
         {[LINKS[1], LINKS[2], LINKS[4]].map(([pth, t]) => <a key={pth} href={'#' + pth} className={route === pth ? 'on' : ''}>{t}</a>)}
       </nav>
       <div className="nav-actions">
+        {staff && <a href="#/admin" className="chip">مدیریت</a>}
         <a href="#/wallet" className={'chip' + (bump ? ' bump' : '')} title="کیف توکن"><Icon n="coin" /><b>{fa(tokens)}</b></a>
-        {user ? <a href="#/profile" className="me" title="پروفایل من">{user.name?.[0] || 'ه'}</a> : <Btn sm kind="lime" href="#/signup">ورود / ثبت‌نام</Btn>}
+        {user ? <a href="#/profile" className="me" title="پروفایل من">{user.name?.[0] || 'ه'}</a> : <Btn sm kind="lime" href="#/login">ورود / ثبت‌نام</Btn>}
         <button className="burger" aria-label={open ? 'بستن منو' : 'باز کردن منو'} aria-expanded={open} onClick={() => setOpen(!open)}><MoonPhase p={p} /><Icon n={open ? 'close' : 'menu'} /></button>
       </div>
     </header>
@@ -109,6 +112,10 @@ export function Footer() {
     <div className="wave" aria-label="Artemoon">{word.map((c, i) => <span key={i} style={{ '--i': i }}>{c}</span>)}</div>
     <small>© ۱۴۰۵ Artemoon، همه حقوق محفوظ است.</small>
   </footer>
+}
+
+export function SupportFab({ route }) {
+  return ['/support', '/admin'].includes(route) ? null : <a className="fab" href="#/support" aria-label="پشتیبانی"><Icon n="chat" /></a>
 }
 
 export function Avatar({ a, size = '' }) {

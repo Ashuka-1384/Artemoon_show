@@ -28,3 +28,8 @@ npm run preview
 - طراحی کاملاً بازنویسی شده و در سبک Editorial است: توکن‌های رنگ و تایپ در `src/styles.css`، حرکت‌ها و آثار تولیدی (Art، Split، LitText، Cursor، burst، MoonPhase) در `src/fx.jsx`.
 - فونت‌ها: Lalezar (تیتر)، Vazirmatn (متن)، Instrument Serif (لاتین) از Google Fonts در `index.html`.
 - منطق، مسیرها و کلیدهای localStorage بدون تغییر مانده‌اند؛ فقط ظاهر و حرکت عوض شده است.
+
+## پنل مدیریت (نمایشی)
+
+- ورود: `#/login` با شماره `09120000000` و رمز `Owner@1405`
+- همه‌چیز در `localStorage` است و امنیت واقعی ندارد؛ پیش از انتشار، احراز هویت و نقش‌ها باید سمت سرور پیاده شوند.

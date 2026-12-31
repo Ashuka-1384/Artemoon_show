@@ -27,7 +27,7 @@ function Tug({ a = 0, b = 0, big }) {
 
 function ChallengeCard({ c, onOpen }) {
   const [A, B] = c.participants; const va = A?.work?.votes || 0, vb = B?.work?.votes || 0
-  return <article className="vcard" onClick={() => onOpen(c.id)} data-cursor="ورود">
+  return <article className="vcard" onClick={() => onOpen(c.id)} tabIndex={0} onKeyDown={e => e.key === 'Enter' && onOpen(c.id)} data-cursor="ورود">
     <div className="vcard-top"><Pill>{c.category}</Pill><Pill tone="live"><i /> در جریان</Pill></div>
     <div className="vs">
       <div className="who"><Avatar a={{ name: A?.name || '؟', id: A?.id }} size="lg" /><b>{A?.name}</b></div>
@@ -47,7 +47,7 @@ export function Challenges() {
   const create = e => {
     e.preventDefault(); if (!user) return go('/signup')
     if (!form.category || form.category !== user.cat) { setMsg('دسته‌بندی چالش باید با حوزه اصلی پروفایل شما یکسان باشد.'); return }
-    const c = { id: Date.now(), title: form.title, category: form.category, theme: form.theme, status: 'active', stake: 5, created: 'امروز', ends: form.ends + ' دیگر', creatorName: user.stage || user.name, participants: [{ id: 'owner', name: user.stage || user.name, stage: user.level, hue: 145, work: null }], votes: 0 }
+    const c = { id: Date.now(), title: form.title, category: form.category, theme: form.theme, status: 'active', stake: Math.max(1, Math.floor(+form.stake) || 5), created: 'امروز', ends: form.ends + ' دیگر', creatorName: user.stage || user.name, participants: [{ id: 'owner', name: user.stage || user.name, stage: user.level, hue: 145, work: null }], votes: 0 }
     const next = [c, ...items]; setItems(next); persist(next); setShowCreate(false); setMsg('چالش شما به فهرست عمومی اضافه شد.'); setForm({ title: '', category: user?.cat || '', theme: '', ends: '۱ هفته' })
   }
   return <section className="page challenges">
@@ -129,7 +129,7 @@ export function ChallengeDetail({ id }) {
   const submit = e => {
     e.preventDefault(); if (!user) { go('/signup'); return }
     if (!mine) { setNotice('برای ارسال اثر باید ابتدا وارد این چالش شوید.'); return }
-    const next = items.map(x => x.id !== c.id ? x : { ...x, participants: x.participants.map(p => (p.name === myName || p.id === 'owner') ? { ...p, work: { title: workTitle, desc: workDesc, kind: workKind, votes: p.work?.votes || 0 } } : p) })
+    const next = items.map(x => x.id !== c.id ? x : { ...x, participants: x.participants.map(p => p.name === myName ? { ...p, work: { title: workTitle, desc: workDesc, kind: workKind, votes: p.work?.votes || 0 } } : p) })
     setItems(next); persist(next); setNotice('نمونه‌کار شما به پنل این چالش اضافه شد.'); setWorkTitle(''); setWorkDesc('')
   }
   const [A, B] = c.participants
@@ -147,9 +147,9 @@ export function ChallengeDetail({ id }) {
     <header className="d-head"><div className="row"><Pill tone="live"><i /> چالش در جریان</Pill><Pill>{c.category}</Pill></div>
       <Split text={c.title} as="h1" now /><p>{c.theme}</p></header>
     <div className="arena-board">
-      {A && <Entry p={A} i={0} />}
+      {A && Entry({ p: A, i: 0 })}
       <div className="center-pot"><div className="coins big"><i /><i /><i /><i /><i /><i /></div><b>{fa((c.stake || 0) * 2)}</b><span>توکن وسط میز</span><small><Icon n="users" /> {fa(c.participants.length)} شرکت‌کننده <Icon n="clock" /> {c.ends}</small></div>
-      {B ? <Entry p={B} i={1} /> : <article className="entry e1 empty-slot"><MoonPhase p={.05} /><b>جای حریف خالی است</b><small>یک هنرمند هم‌حوزه می‌تواند وارد شود.</small></article>}
+      {B ? Entry({ p: B, i: 1 }) : <article className="entry e1 empty-slot"><MoonPhase p={.05} /><b>جای حریف خالی است</b><small>یک هنرمند هم‌حوزه می‌تواند وارد شود.</small></article>}
     </div>
     <Tug a={A?.work?.votes || 0} b={B?.work?.votes || 0} big />
     <div className="d-grid">
@@ -166,3 +166,5 @@ export function ChallengeDetail({ id }) {
     {notice && <div className="notice" role="status">{notice}</div>}
   </section>
 }
+
+export { read as readChallenges, persist as saveChallenges }

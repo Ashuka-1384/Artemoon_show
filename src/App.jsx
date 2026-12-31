@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { StoreProvider } from './store.jsx'
-import { Navbar, Footer } from './ui.jsx'
+import { Navbar, Footer, SupportFab } from './ui.jsx'
 import { Cursor } from './fx.jsx'
 import { Home, Artists, ArtistProfile, Signup, Wallet, Terms, Profile } from './pages.jsx'
 import { Challenges, MyChallenges, ChallengeDetail } from './challenges.jsx'
+import { Login, Support, Admin } from './admin.jsx'
 const useRoute = () => {
   const [h, setH] = useState(location.hash.slice(1) || '/')
   useEffect(() => { const f = () => { setH(location.hash.slice(1) || '/'); window.scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
@@ -22,6 +23,9 @@ export default function App() {
   else if (r === '/challenges/mine') page = <MyChallenges />
   else if (r.startsWith('/challenges/')) page = <ChallengeDetail id={r.split('/')[2]} />
   else if (r === '/terms') page = <Terms />
+  else if (r === '/login') page = <Login />
+  else if (r === '/support') page = <Support />
+  else if (r === '/admin') page = <Admin />
   else if (r === '/profile') page = <Profile />
   return (
     <StoreProvider>
@@ -30,6 +34,7 @@ export default function App() {
       <main id="main" tabIndex={-1} key={r}>{page}</main>
       <Footer />
       {wipe > 0 && <div className="curtain" key={wipe} aria-hidden="true"><i /><i /><img src="/logo.png" alt="" /></div>}
+      <SupportFab route={r} />
       <Cursor />
     </StoreProvider>
   )
